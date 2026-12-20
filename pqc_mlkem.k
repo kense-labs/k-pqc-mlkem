@@ -1,7 +1,7 @@
 namespace pqc_mlkem;
 
 import std;
-import .internal.core;
+import .internal.pqc_mlkem_core;
 
 struct MlKemParams {
     level:    i64  = 0,
@@ -57,45 +57,45 @@ fn encaps_decaps(level: i64, key_seed: i64, msg_bits: i64, tamper_mask: i64) -> 
     }
 
     // KeyGen: t = A*s + e mod (X^16 + 1, 3329)
-    let a_mat = core::sample_uniform(key_seed, level + 11);
-    let s_vec = core::sample_small(key_seed, level + 23, prm.eta1);
-    let e_vec = core::sample_small(key_seed, level + 37, prm.eta1);
-    let t_pub = core::poly_add(core::poly_mul(a_mat, s_vec), e_vec);
+    let a_mat = pqc_mlkem_core::sample_uniform(key_seed, level + 11);
+    let s_vec = pqc_mlkem_core::sample_small(key_seed, level + 23, prm.eta1);
+    let e_vec = pqc_mlkem_core::sample_small(key_seed, level + 37, prm.eta1);
+    let t_pub = pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_mul(a_mat, s_vec), e_vec);
     let z_rej = key_seed * 131 + level * 17 + 7;
 
     // Encaps(ek, m): r, e1, e2 derived deterministically from m || H(ek)
     let enc_coin = msg_bits * 97 + key_seed * 31 + level;
-    let r_vec = core::sample_small(enc_coin, 101, prm.eta1);
-    let e1_vec = core::sample_small(enc_coin, 103, prm.eta2);
-    let e2_vec = core::sample_small(enc_coin, 107, prm.eta2);
-    let u_ct = core::poly_add(core::poly_mul(a_mat, r_vec), e1_vec);
-    let v_ct = core::poly_add(core::poly_add(core::poly_mul(t_pub, r_vec), e2_vec), core::encode_msg(msg_bits));
-    let k_enc = core::kdf64(0x4d4c4b454d3031, msg_bits, level, u_ct, v_ct);
+    let r_vec = pqc_mlkem_core::sample_small(enc_coin, 101, prm.eta1);
+    let e1_vec = pqc_mlkem_core::sample_small(enc_coin, 103, prm.eta2);
+    let e2_vec = pqc_mlkem_core::sample_small(enc_coin, 107, prm.eta2);
+    let u_ct = pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_mul(a_mat, r_vec), e1_vec);
+    let v_ct = pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_mul(t_pub, r_vec), e2_vec), pqc_mlkem_core::encode_msg(msg_bits));
+    let k_enc = pqc_mlkem_core::kdf64(0x4d4c4b454d3031, msg_bits, level, u_ct, v_ct);
 
     // Optional channel ciphertext tampering
     var u_rx = u_ct;
     var v_rx = v_ct;
     if tamper_mask == 1 {
-        u_rx[0] = core::mod_q(u_rx[0] + 1);
+        u_rx[0] = pqc_mlkem_core::mod_q(u_rx[0] + 1);
     } else if tamper_mask != 0 {
-        v_rx[3] = core::mod_q(v_rx[3] + 17);
+        v_rx[3] = pqc_mlkem_core::mod_q(v_rx[3] + 17);
     }
 
     // Decaps(dk, ct): m' = Decode(v' - s * u')
-    let diff = core::poly_sub(v_rx, core::poly_mul(s_vec, u_rx));
-    let m_prime = core::decode_msg(diff);
+    let diff = pqc_mlkem_core::poly_sub(v_rx, pqc_mlkem_core::poly_mul(s_vec, u_rx));
+    let m_prime = pqc_mlkem_core::decode_msg(diff);
 
     // Re-encrypt using m' for Fujisaki-Okamoto verification
     let re_coin = m_prime * 97 + key_seed * 31 + level;
-    let r_re = core::sample_small(re_coin, 101, prm.eta1);
-    let e1_re = core::sample_small(re_coin, 103, prm.eta2);
-    let e2_re = core::sample_small(re_coin, 107, prm.eta2);
-    let u_re = core::poly_add(core::poly_mul(a_mat, r_re), e1_re);
-    let v_re = core::poly_add(core::poly_add(core::poly_mul(t_pub, r_re), e2_re), core::encode_msg(m_prime));
+    let r_re = pqc_mlkem_core::sample_small(re_coin, 101, prm.eta1);
+    let e1_re = pqc_mlkem_core::sample_small(re_coin, 103, prm.eta2);
+    let e2_re = pqc_mlkem_core::sample_small(re_coin, 107, prm.eta2);
+    let u_re = pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_mul(a_mat, r_re), e1_re);
+    let v_re = pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_add(pqc_mlkem_core::poly_mul(t_pub, r_re), e2_re), pqc_mlkem_core::encode_msg(m_prime));
 
-    let ct_match = core::poly_eq_ct(u_rx, u_re) && core::poly_eq_ct(v_rx, v_re);
-    let k_good = core::kdf64(0x4d4c4b454d3031, m_prime, level, u_rx, v_rx);
-    let k_rej = core::kdf64(0x52454a45435439, z_rej, level, u_rx, v_rx);
+    let ct_match = pqc_mlkem_core::poly_eq_ct(u_rx, u_re) && pqc_mlkem_core::poly_eq_ct(v_rx, v_re);
+    let k_good = pqc_mlkem_core::kdf64(0x4d4c4b454d3031, m_prime, level, u_rx, v_rx);
+    let k_rej = pqc_mlkem_core::kdf64(0x52454a45435439, z_rej, level, u_rx, v_rx);
 
     if !ct_match {
         return KemResult {

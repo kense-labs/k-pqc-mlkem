@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_mlkem_core;
 
 import std;
 
