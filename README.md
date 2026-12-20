@@ -1,6 +1,6 @@
 # k-pqc-mlkem
 
-K2001 · 格基密钥封装 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2001 · 格基密钥封装 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 FIPS 203 ML-KEM-512/768/1024 格基密钥封装：参数集校验、Z_3329[X]/(X^16+1) 环多项式封装解封往返及 Fujisaki-Okamoto 隐式拒绝。
 
@@ -11,7 +11,7 @@ FIPS 203 ML-KEM-512/768/1024 格基密钥封装：参数集校验、Z_3329[X]/(X
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_mlkem;`：
 
 ```sh
-k add kense-labs/k-pqc-mlkem --version "^0.1.0"
+k add kense-labs/k-pqc-mlkem --version "^0.1.1"
 k lock
 k audit
 ```
