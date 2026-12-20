@@ -26,5 +26,11 @@ fn main() {
     assert(pqc_mlkem::mlkem_diagnostic(bad.rc) == "unsupported ML-KEM parameter set (must be 512, 768, or 1024)");
     let r768_b = pqc_mlkem::encaps_decaps(768, 42, 0x3C91, 0);
     assert(r768_b.ok && r768_b.encap_key == r768.encap_key);
+
+    let bad_s = pqc_mlkem::encaps_decaps(512, -1, 0, 0);
+    assert(!bad_s.ok && bad_s.rc == 2);
+    let tam2 = pqc_mlkem::encaps_decaps(768, 42, 0x3C91, 2);
+    assert(!tam2.ok && tam2.rc == 3 && tam2.implicit_rejected);
+    assert(pqc_mlkem::mlkem_diagnostic(99) == "unknown ml-kem error");
     print("E2E OK");
 }
